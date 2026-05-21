@@ -61,6 +61,21 @@ export function tierCanManageDataPlane(tier: UserTier): boolean {
   return tier === "it_admin";
 }
 
+export function tierCanManageStaff(tier: UserTier): boolean {
+  return tier === "it_admin" || tier === "supervisor";
+}
+
+export function tierCanCreateStaffTier(
+  actorTier: UserTier,
+  targetTier: UserTier
+): boolean {
+  if (actorTier === "it_admin") return true;
+  if (actorTier === "supervisor") {
+    return targetTier === "supervisor" || targetTier === "assistant";
+  }
+  return false;
+}
+
 export function tierCanViewControlAnalytics(tier: UserTier): boolean {
   return tier === "supervisor" || tier === "it_admin";
 }

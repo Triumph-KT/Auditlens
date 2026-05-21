@@ -33,6 +33,15 @@ export const usageEventTypeEnum = pgEnum("usage_event_type", [
   "export_requested",
 ]);
 
+export const transactionEventTypeEnum = pgEnum("transaction_event_type", [
+  "audit_checkout",
+  "audit_checkin",
+  "audit_blocked",
+  "loan_extended",
+  "borrower_request_submitted",
+  "borrower_request_approved",
+]);
+
 export const clients = pgTable(
   "clients",
   {
@@ -45,6 +54,7 @@ export const clients = pgTable(
     dataPlaneEndpoint: text("data_plane_endpoint").notNull(),
     /** AES-256-GCM encrypted tenant JWT secret (CP signs DP tokens; never exposes audit data) */
     dataPlaneJwtSecretEncrypted: text("data_plane_jwt_secret_encrypted").notNull(),
+    contactEmail: varchar("contact_email", { length: 320 }),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -104,6 +114,28 @@ export const usageLogs = pgTable(
   (t) => [
     index("usage_logs_client_created_idx").on(t.clientId, t.createdAt),
   ]
+);
+
+export const transactionEvents = pgTable(
+  "transaction_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    eventType: transactionEventTypeEnum("event_type").notNull(),
+    staffUserId: uuid("staff_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    borrowerIdHash: varchar("borrower_id_hash", { length: 64 }),
+    assetTag: varchar("asset_tag", { length: 64 }),
+    auditType: varchar("audit_type", { length: 16 }),
+    metadata: text("metadata"),
+    occurredAt: timestamp("occurred_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("transaction_events_client_occurred_idx").on(t.clientId, t.occurredAt)]
 );
 
 export const platformAdmins = pgTable("platform_admins", {

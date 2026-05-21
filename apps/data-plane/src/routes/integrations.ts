@@ -1,10 +1,13 @@
 import { Hono } from "hono";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { integrationConfigs, syncRuns } from "@auditlens/data-db";
 import {
   runAlmaAssetSync,
   importCsvAssets,
+  upsertPatronIntegration,
+  testPatronConnection,
 } from "../services/integration-service.js";
+import { patronIntegrationSchema } from "@auditlens/shared";
 import { db } from "../db.js";
 import {
   requireDpAuth,
@@ -12,8 +15,6 @@ import {
   requireHistoryAccess,
   type AppVariables,
 } from "../middleware.js";
-import { desc } from "drizzle-orm";
-
 export const integrationRoutes = new Hono<{ Variables: AppVariables }>();
 
 integrationRoutes.use("*", requireDpAuth);
@@ -47,6 +48,26 @@ integrationRoutes.post("/alma/sync", async (c) => {
   }
   const result = await runAlmaAssetSync(db);
   if ("error" in result) return c.json({ error: result.error }, result.status);
+  return c.json(result);
+});
+
+integrationRoutes.put("/patron", async (c) => {
+  const user = c.get("user");
+  if (!requireAdminAccess(user.tier)) {
+    return c.json({ error: "Forbidden" }, 403);
+  }
+  const body = patronIntegrationSchema.safeParse(await c.req.json());
+  if (!body.success) return c.json({ error: body.error.flatten() }, 400);
+  const config = await upsertPatronIntegration(db, body.data);
+  return c.json({ integration: config });
+});
+
+integrationRoutes.post("/patron/test", async (c) => {
+  const user = c.get("user");
+  if (!requireAdminAccess(user.tier)) {
+    return c.json({ error: "Forbidden" }, 403);
+  }
+  const result = await testPatronConnection(db);
   return c.json(result);
 });
 

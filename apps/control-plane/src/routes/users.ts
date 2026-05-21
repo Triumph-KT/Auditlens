@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { eq, and } from "drizzle-orm";
-import { hashPassword } from "@auditlens/auth";
+import { hashPassword, tierCanCreateStaffTier, tierCanManageStaff } from "@auditlens/auth";
 import { users } from "@auditlens/control-db";
 import { createUserSchema } from "@auditlens/shared";
 import { db } from "../db.js";
@@ -12,7 +12,7 @@ userRoutes.use("*", requireAuth);
 
 userRoutes.get("/", async (c) => {
   const cpUser = c.get("user");
-  if (cpUser.tier !== "it_admin") {
+  if (!tierCanManageStaff(cpUser.tier)) {
     return c.json({ error: "Forbidden" }, 403);
   }
 
@@ -35,13 +35,25 @@ userRoutes.get("/", async (c) => {
 
 userRoutes.post("/", async (c) => {
   const cpUser = c.get("user");
-  if (cpUser.tier !== "it_admin") {
+  if (!tierCanManageStaff(cpUser.tier)) {
     return c.json({ error: "Forbidden" }, 403);
   }
 
   const body = createUserSchema.safeParse(await c.req.json());
   if (!body.success) {
     return c.json({ error: body.error.flatten() }, 400);
+  }
+
+  if (!tierCanCreateStaffTier(cpUser.tier, body.data.tier)) {
+    return c.json(
+      {
+        error:
+          cpUser.tier === "supervisor"
+            ? "Supervisors may only create supervisor and assistant accounts"
+            : "Forbidden tier",
+      },
+      403
+    );
   }
 
   const passwordHash = await hashPassword(body.data.password);
@@ -55,9 +67,10 @@ userRoutes.post("/", async (c) => {
       displayName: body.data.displayName,
       tier: body.data.tier,
       staffBarcodeId:
-        body.data.tier === "assistant"
+        body.data.staffBarcodeId ??
+        (body.data.tier === "assistant"
           ? `STAFF-${body.data.email.split("@")[0]?.toUpperCase().slice(0, 8) ?? "NEW"}`
-          : null,
+          : null),
     })
     .returning({
       id: users.id,
@@ -72,7 +85,7 @@ userRoutes.post("/", async (c) => {
 
 userRoutes.patch("/:id", async (c) => {
   const cpUser = c.get("user");
-  if (cpUser.tier !== "it_admin") {
+  if (!tierCanManageStaff(cpUser.tier)) {
     return c.json({ error: "Forbidden" }, 403);
   }
 
@@ -83,6 +96,10 @@ userRoutes.patch("/:id", async (c) => {
     displayName?: string;
     staffBarcodeId?: string;
   };
+
+  if (body.tier && !tierCanCreateStaffTier(cpUser.tier, body.tier)) {
+    return c.json({ error: "Cannot assign this tier" }, 403);
+  }
 
   const [updated] = await db
     .update(users)

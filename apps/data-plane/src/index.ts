@@ -13,6 +13,10 @@ import { reservationRoutes } from "./routes/reservations.js";
 import { loanRoutes } from "./routes/loans.js";
 import { timelineRoutes } from "./routes/timeline.js";
 import { integrationRoutes } from "./routes/integrations.js";
+import { internalRoutes } from "./routes/internal.js";
+import { borrowerRequestRoutes } from "./routes/borrower-requests.js";
+import { registerTenant } from "./services/tenant-registry.js";
+import { db } from "./db.js";
 import { env } from "./env.js";
 
 const app = new Hono();
@@ -40,6 +44,7 @@ app.get("/health", (c) =>
 
 app.route("/audits", auditRoutes);
 app.route("/kits", kitRoutes);
+app.route("/borrowers/requests", borrowerRequestRoutes);
 app.route("/borrowers", borrowerRoutes);
 app.route("/alerts", alertRoutes);
 app.route("/export", exportRoutes);
@@ -49,6 +54,13 @@ app.route("/reservations", reservationRoutes);
 app.route("/loans", loanRoutes);
 app.route("/timeline", timelineRoutes);
 app.route("/integrations", integrationRoutes);
+app.route("/internal", internalRoutes);
+
+registerTenant(db, {
+  clientSlug: env.clientId,
+  clientName: env.clientName,
+  jwtSecret: env.jwtSecret,
+}).catch(() => {});
 
 serve({ fetch: app.fetch, port: env.port }, (info) => {
   console.log(

@@ -52,6 +52,51 @@ export const registrationStatusEnum = pgEnum("registration_status", [
   "rejected",
 ]);
 
+export const borrowerRequestStatusEnum = pgEnum("borrower_request_status", [
+  "pending",
+  "approved",
+  "rejected",
+]);
+
+export const tenantRegistry = pgTable(
+  "tenant_registry",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clientSlug: varchar("client_slug", { length: 64 }).notNull().unique(),
+    clientName: varchar("client_name", { length: 256 }).notNull(),
+    jwtSecret: text("jwt_secret").notNull(),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("tenant_registry_slug_idx").on(t.clientSlug)]
+);
+
+export const borrowerRequests = pgTable(
+  "borrower_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    borrowerId: varchar("borrower_id", { length: 64 }).notNull(),
+    displayName: varchar("display_name", { length: 256 }).notNull(),
+    email: varchar("email", { length: 320 }),
+    department: varchar("department", { length: 128 }),
+    status: borrowerRequestStatusEnum("status").notNull().default("pending"),
+    requestedBy: varchar("requested_by", { length: 320 }).notNull(),
+    requestedByName: varchar("requested_by_name", { length: 256 }),
+    reviewedBy: varchar("reviewed_by", { length: 320 }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewNotes: text("review_notes"),
+    mergeIntoBorrowerId: varchar("merge_into_borrower_id", { length: 64 }),
+    createdBorrowerId: varchar("created_borrower_id", { length: 64 }),
+    notifyEmailSentAt: timestamp("notify_email_sent_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("borrower_requests_status_idx").on(t.status, t.createdAt)]
+);
+
 export const itemFamilies = pgTable(
   "item_families",
   {

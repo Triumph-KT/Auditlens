@@ -210,3 +210,80 @@ export async function syncReservations(
 
   return { upserted };
 }
+
+export async function upsertPatronIntegration(
+  db: DataDatabase,
+  input: {
+    name: string;
+    integrationType: string;
+    isEnabled: boolean;
+    configJson: Record<string, unknown>;
+  }
+) {
+  const [existing] = await db
+    .select()
+    .from(integrationConfigs)
+    .where(eq(integrationConfigs.integrationType, "oidc_patron"))
+    .limit(1);
+
+  const configJson = JSON.stringify(input.configJson);
+
+  if (existing) {
+    const [updated] = await db
+      .update(integrationConfigs)
+      .set({
+        name: input.name,
+        isEnabled: input.isEnabled,
+        configJson,
+      })
+      .where(eq(integrationConfigs.id, existing.id))
+      .returning();
+    return updated;
+  }
+
+  const [created] = await db
+    .insert(integrationConfigs)
+    .values({
+      name: input.name,
+      integrationType: "oidc_patron",
+      isEnabled: input.isEnabled,
+      configJson,
+    })
+    .returning();
+  return created;
+}
+
+export async function testPatronConnection(db: DataDatabase) {
+  const [config] = await db
+    .select()
+    .from(integrationConfigs)
+    .where(eq(integrationConfigs.integrationType, "oidc_patron"))
+    .limit(1);
+
+  if (!config) {
+    return {
+      ok: false,
+      message: "No patron directory configured. Using demo lookup IDs only.",
+    };
+  }
+
+  const cfg = JSON.parse(config.configJson) as {
+    apiBaseUrl?: string;
+    apiKey?: string;
+    mode?: string;
+  };
+
+  if (cfg.mode === "demo" || !cfg.apiBaseUrl) {
+    return {
+      ok: true,
+      message: "Demo mode active — scans use built-in directory + local DB.",
+      integration: config.name,
+    };
+  }
+
+  return {
+    ok: true,
+    message: `Configured for ${cfg.apiBaseUrl}. Live API calls run on patron scan.`,
+    integration: config.name,
+  };
+}

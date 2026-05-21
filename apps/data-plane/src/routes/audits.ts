@@ -8,6 +8,7 @@ import {
   type AppVariables,
 } from "../middleware.js";
 import { createAudit, getCustodyHistory } from "../services/audit-service.js";
+import { reportTransactionEvent } from "../services/transaction-reporter.js";
 
 export const auditRoutes = new Hono<{ Variables: AppVariables }>();
 
@@ -23,6 +24,14 @@ auditRoutes.post("/", async (c) => {
   });
 
   if ("blocked" in result && result.blocked) {
+    await reportTransactionEvent({
+      clientSlug: user.clientId,
+      eventType: "audit_blocked",
+      staffUserId: user.sub,
+      borrowerId: body.borrowerId,
+      assetTag: body.assetTag,
+      auditType: body.auditType,
+    });
     return c.json(
       {
         blocked: true,
@@ -36,6 +45,16 @@ auditRoutes.post("/", async (c) => {
   if ("error" in result) {
     return c.json({ error: result.error }, result.status);
   }
+
+  await reportTransactionEvent({
+    clientSlug: user.clientId,
+    eventType:
+      body.auditType === "checkout" ? "audit_checkout" : "audit_checkin",
+    staffUserId: user.sub,
+    borrowerId: body.borrowerId,
+    assetTag: body.assetTag,
+    auditType: body.auditType,
+  });
 
   return c.json({ record: result.record }, result.status);
 });

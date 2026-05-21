@@ -23,13 +23,42 @@ authRoutes.post("/login", async (c) => {
     return c.json({ error: "Invalid credentials", details: body.error.flatten() }, 400);
   }
 
-  const [user] = await db
-    .select()
-    .from(users)
-    .where(
-      and(eq(users.email, body.data.email.toLowerCase()), eq(users.isActive, true))
-    )
-    .limit(1);
+  const email = body.data.email.toLowerCase();
+
+  let user:
+    | (typeof users.$inferSelect)
+    | undefined;
+
+  if (body.data.clientSlug) {
+    const [row] = await db
+      .select({ user: users })
+      .from(users)
+      .innerJoin(clients, eq(users.clientId, clients.id))
+      .where(
+        and(
+          eq(users.email, email),
+          eq(users.isActive, true),
+          eq(clients.slug, body.data.clientSlug),
+          eq(clients.isActive, true)
+        )
+      )
+      .limit(1);
+    user = row?.user;
+  } else {
+    const [u] = await db
+      .select()
+      .from(users)
+      .where(and(eq(users.email, email), eq(users.isActive, true)))
+      .limit(1);
+    if (u) {
+      const [client] = await db
+        .select()
+        .from(clients)
+        .where(and(eq(clients.id, u.clientId), eq(clients.isActive, true)))
+        .limit(1);
+      if (client) user = u;
+    }
+  }
 
   if (!user || !user.passwordHash) {
     return c.json({ error: "Invalid email or password" }, 401);

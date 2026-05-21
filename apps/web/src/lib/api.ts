@@ -13,11 +13,15 @@ export interface LoginUser {
   subscriptionStatus: string;
 }
 
-export async function controlPlaneLogin(email: string, password: string) {
+export async function controlPlaneLogin(
+  email: string,
+  password: string,
+  clientSlug: string
+) {
   const res = await fetch(`${config.controlPlaneUrl}/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, clientSlug }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error ?? "Login failed");

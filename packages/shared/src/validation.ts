@@ -10,6 +10,111 @@ import {
 export const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
+  clientSlug: z.string().min(2).max(64).optional(),
+});
+
+export const registerInstitutionSchema = z.object({
+  institutionName: z.string().min(2).max(256),
+  slug: z
+    .string()
+    .min(2)
+    .max(48)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .optional(),
+  contactEmail: z.string().email(),
+  staff: z
+    .array(
+      z.object({
+        email: z.string().email(),
+        displayName: z.string().min(1).max(256),
+        tier: z.enum(["supervisor", "it_admin"]),
+        institutionalId: z.string().min(1).max(64).optional(),
+        password: z.string().min(12),
+      })
+    )
+    .min(1)
+    .max(20),
+});
+
+export const updateBorrowerSchema = z.object({
+  displayName: z.string().min(1).max(256).optional(),
+  email: z.string().email().optional().nullable(),
+  department: z.string().max(128).optional().nullable(),
+  isActive: z.boolean().optional(),
+});
+
+export const mergeBorrowerSchema = z.object({
+  mergeIntoBorrowerId: z.string().min(1).max(64),
+});
+
+export const borrowerRequestSchema = z.object({
+  borrowerId: z.string().min(1).max(64),
+  displayName: z.string().min(1).max(256),
+  email: z.string().email(),
+  department: z.string().max(128).optional(),
+  notes: z.string().max(1000).optional(),
+});
+
+export const reviewBorrowerRequestSchema = z.object({
+  action: z.enum(["approve", "reject"]),
+  reviewNotes: z.string().max(1000).optional(),
+  mergeIntoBorrowerId: z.string().max(64).optional(),
+});
+
+export const patronIntegrationSchema = z.object({
+  name: z.string().min(1).max(128),
+  integrationType: z.enum([
+    "alma",
+    "koha",
+    "sierra",
+    "generic_rest",
+    "csv",
+    "oidc_patron",
+  ]),
+  isEnabled: z.boolean().default(true),
+  configJson: z.record(z.unknown()),
+});
+
+export const borrowerCsvImportSchema = z.object({
+  rows: z.array(
+    z.object({
+      borrowerId: z.string(),
+      displayName: z.string(),
+      email: z.string().email().optional(),
+      department: z.string().optional(),
+    })
+  ),
+});
+
+export const exportOptionsSchema = z.object({
+  includeBorrowers: z.boolean().default(true),
+  includeAudits: z.boolean().default(true),
+  includeAssets: z.boolean().default(true),
+  includeReservations: z.boolean().default(true),
+  anonymizeBorrowerNames: z.boolean().default(false),
+});
+
+export const registerTenantSchema = z.object({
+  clientSlug: z.string().min(2).max(64),
+  clientName: z.string().min(2).max(256),
+  jwtSecret: z.string().min(32),
+});
+
+export const reportTransactionSchema = z.object({
+  clientSlug: z.string().min(2).max(64),
+  eventType: z.enum([
+    "audit_checkout",
+    "audit_checkin",
+    "audit_blocked",
+    "loan_extended",
+    "borrower_request_submitted",
+    "borrower_request_approved",
+  ]),
+  staffUserId: z.string().uuid().optional(),
+  borrowerId: z.string().max(64).optional(),
+  assetTag: z.string().max(64).optional(),
+  auditType: z.enum(["checkout", "checkin"]).optional(),
+  metadata: z.record(z.unknown()).optional(),
 });
 
 export const createAuditSchema = z.object({
@@ -145,7 +250,11 @@ export const createUserSchema = z.object({
   password: z.string().min(12),
   displayName: z.string().min(1).max(256),
   tier: z.enum(USER_TIERS),
+  staffBarcodeId: z.string().max(64).optional(),
 });
+
+/** Supervisors may only create these tiers */
+export const supervisorCreatableTiers = ["supervisor", "assistant"] as const;
 
 export const alertFilterSchema = z.object({
   status: z.enum(ALERT_STATUSES).optional(),

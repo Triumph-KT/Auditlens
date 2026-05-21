@@ -15,6 +15,13 @@
       "when": 1735776000000,
       "tag": "0001_enterprise",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1735862400000,
+      "tag": "0002_multitenant_borrowers",
+      "breakpoints": true
     }
   ]
 }

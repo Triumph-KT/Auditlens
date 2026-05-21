@@ -53,6 +53,18 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
       show: canDashboard,
     },
     {
+      href: "/supervisor/staff",
+      label: "Staff",
+      icon: Settings,
+      show: canDashboard,
+    },
+    {
+      href: "/supervisor/patron-requests",
+      label: "Patron request",
+      icon: Settings,
+      show: canDashboard,
+    },
+    {
       href: "/admin",
       label: "Admin",
       icon: Settings,

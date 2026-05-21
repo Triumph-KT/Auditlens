@@ -18,13 +18,14 @@ interface Session {
   cpToken: string;
   dpToken: string;
   dpEndpoint: string;
+  clientSlug: string;
   user: LoginUser;
 }
 
 interface AuthContextValue {
   session: Session | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, clientSlug: string) => Promise<void>;
   logout: () => void;
   refreshDpToken: () => Promise<void>;
 }
@@ -69,13 +70,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(interval);
   }, [session, refreshDpToken]);
 
-  const login = async (email: string, password: string) => {
-    const { token, user } = await controlPlaneLogin(email, password);
+  const login = async (email: string, password: string, clientSlug: string) => {
+    const { token, user } = await controlPlaneLogin(email, password, clientSlug);
     const exchanged = await exchangeDataPlaneToken(token);
     const newSession: Session = {
       cpToken: token,
       dpToken: exchanged.dataPlaneToken,
       dpEndpoint: exchanged.dataPlaneEndpoint,
+      clientSlug,
       user,
     };
     setSession(newSession);
