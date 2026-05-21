@@ -21,12 +21,9 @@ RUN pnpm --filter @auditlens/shared build \
 FROM base AS runner
 ENV NODE_ENV=production
 WORKDIR /app
-COPY --from=build /app/apps/control-plane/dist ./apps/control-plane/dist
-COPY --from=build /app/apps/control-plane/package.json ./apps/control-plane/
-COPY --from=build /app/packages ./packages
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/package.json ./
+COPY --from=build /app ./
 COPY packages/control-db/drizzle ./packages/control-db/drizzle
+COPY packages/control-db/drizzle/meta ./packages/control-db/drizzle/meta
 
 EXPOSE 4001
-CMD ["sh", "-c", "node packages/control-db/dist/migrate.js 2>/dev/null || npx tsx packages/control-db/src/migrate.ts && npx tsx apps/control-plane/src/seed.ts && node apps/control-plane/dist/index.js"]
+CMD ["sh", "-c", "node packages/control-db/dist/migrate.js && node apps/control-plane/dist/index.js"]
