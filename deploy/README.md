@@ -5,8 +5,8 @@ Public URLs:
 | Service | URL |
 |---------|-----|
 | Web UI | https://auditlens.siliktech.com |
-| Control plane API | https://control.auditlens.siliktech.com |
-| Data plane API | https://data.auditlens.siliktech.com |
+| Control plane API | https://auditlens-control.siliktech.com |
+| Data plane API | https://auditlens-data.siliktech.com |
 
 ## Prerequisites
 
@@ -51,5 +51,5 @@ cloudflared tunnel run --token "$CLOUDFLARE_TUNNEL_TOKEN"
 If the control DB was seeded before production URLs were set, update the demo client endpoint:
 
 ```sql
-UPDATE clients SET data_plane_endpoint = 'https://data.auditlens.siliktech.com' WHERE slug = 'demo-university';
+UPDATE clients SET data_plane_endpoint = 'https://auditlens-data.siliktech.com' WHERE slug = 'demo-university';
 ```

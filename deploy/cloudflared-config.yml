@@ -6,8 +6,8 @@ credentials-file: /etc/cloudflared/credentials.json
 ingress:
   - hostname: auditlens.siliktech.com
     service: http://127.0.0.1:3020
-  - hostname: control.auditlens.siliktech.com
+  - hostname: auditlens-control.siliktech.com
     service: http://127.0.0.1:4001
-  - hostname: data.auditlens.siliktech.com
+  - hostname: auditlens-data.siliktech.com
     service: http://127.0.0.1:4002
   - service: http_status:404

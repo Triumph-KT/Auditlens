@@ -36,7 +36,7 @@ upsert_cname() {
   fi
 }
 
-for host in auditlens control.auditlens data.auditlens; do
+for host in auditlens auditlens-control auditlens-data; do
   upsert_cname "$host"
 done
 

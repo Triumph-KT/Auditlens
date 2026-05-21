@@ -5,7 +5,7 @@ services:
   control-plane:
     environment:
       CORS_ORIGIN: https://auditlens.siliktech.com
-      DEMO_DATA_PLANE_ENDPOINT: https://data.auditlens.siliktech.com
+      DEMO_DATA_PLANE_ENDPOINT: https://auditlens-data.siliktech.com
       DEMO_DATA_PLANE_JWT_SECRET: demo-university-data-plane-jwt-secret-min-32-characters-long
 
   data-plane:
@@ -15,6 +15,6 @@ services:
   web:
     build:
       args:
-        NEXT_PUBLIC_CONTROL_PLANE_URL: https://control.auditlens.siliktech.com
+        NEXT_PUBLIC_CONTROL_PLANE_URL: https://auditlens-control.siliktech.com
     environment:
-      NEXT_PUBLIC_CONTROL_PLANE_URL: https://control.auditlens.siliktech.com
+      NEXT_PUBLIC_CONTROL_PLANE_URL: https://auditlens-control.siliktech.com

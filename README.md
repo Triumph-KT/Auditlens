@@ -87,8 +87,8 @@ Open **http://localhost:3020**
 | Service | URL |
 |---------|-----|
 | Web | https://auditlens.siliktech.com |
-| Control plane | https://control.auditlens.siliktech.com |
-| Data plane | https://data.auditlens.siliktech.com |
+| Control plane | https://auditlens-control.siliktech.com |
+| Data plane | https://auditlens-data.siliktech.com |
 
 See [deploy/README.md](./deploy/README.md) for tunnel and DNS setup.
 
