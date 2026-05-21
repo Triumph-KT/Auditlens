@@ -1,0 +1,29 @@
+{
+  "name": "auditlens",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AuditLens — Enterprise multi-tenant media kit audit platform",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "dev": "docker compose up -d && pnpm -r --parallel run dev",
+    "dev:apps": "pnpm -r --parallel run dev",
+    "db:migrate": "pnpm --filter @auditlens/control-db migrate && pnpm --filter @auditlens/data-db migrate",
+    "db:seed": "pnpm --filter @auditlens/control-plane seed && pnpm --filter @auditlens/data-plane seed",
+    "test": "pnpm -r run test",
+    "test:e2e": "playwright test",
+    "db:migrate:enterprise": "pnpm --filter @auditlens/control-db migrate && DATA_DATABASE_URL=postgresql://auditlens:auditlens@localhost:54330/auditlens_data_demo pnpm --filter @auditlens/data-db migrate",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r run typecheck",
+    "provision:client": "tsx scripts/provision-client.ts",
+    "start:prod": "docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

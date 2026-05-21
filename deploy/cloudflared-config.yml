@@ -1,0 +1,13 @@
+# Cloudflare Tunnel ingress for AuditLens (managed via API; local reference)
+# Tunnel ID: 1e04114f-82f2-4c29-8042-dcf6289de13b
+tunnel: 1e04114f-82f2-4c29-8042-dcf6289de13b
+credentials-file: /etc/cloudflared/credentials.json
+
+ingress:
+  - hostname: auditlens.siliktech.com
+    service: http://127.0.0.1:3020
+  - hostname: control.auditlens.siliktech.com
+    service: http://127.0.0.1:4001
+  - hostname: data.auditlens.siliktech.com
+    service: http://127.0.0.1:4002
+  - service: http_status:404

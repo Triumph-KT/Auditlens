@@ -1,0 +1,20 @@
+# Cloudflare Tunnel production overlay for auditlens.siliktech.com
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.cloudflare.yml up -d --build
+
+services:
+  control-plane:
+    environment:
+      CORS_ORIGIN: https://auditlens.siliktech.com
+      DEMO_DATA_PLANE_ENDPOINT: https://data.auditlens.siliktech.com
+      DEMO_DATA_PLANE_JWT_SECRET: demo-university-data-plane-jwt-secret-min-32-characters-long
+
+  data-plane:
+    environment:
+      CORS_ORIGIN: https://auditlens.siliktech.com
+
+  web:
+    build:
+      args:
+        NEXT_PUBLIC_CONTROL_PLANE_URL: https://control.auditlens.siliktech.com
+    environment:
+      NEXT_PUBLIC_CONTROL_PLANE_URL: https://control.auditlens.siliktech.com

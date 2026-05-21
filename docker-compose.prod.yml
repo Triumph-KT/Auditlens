@@ -1,0 +1,16 @@
+# Production overlay — set secrets via .env.production (never commit)
+services:
+  control-plane:
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+
+  data-plane:
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+
+  web:
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production

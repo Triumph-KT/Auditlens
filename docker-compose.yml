@@ -1,0 +1,83 @@
+services:
+  postgres-control:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: auditlens
+      POSTGRES_PASSWORD: auditlens
+      POSTGRES_DB: auditlens_control
+    ports:
+      - "54320:5432"
+    volumes:
+      - control_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auditlens -d auditlens_control"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-data:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: auditlens
+      POSTGRES_PASSWORD: auditlens
+      POSTGRES_DB: auditlens_data_demo
+    ports:
+      - "54330:5432"
+    volumes:
+      - data_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auditlens -d auditlens_data_demo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  control-plane:
+    build:
+      context: .
+      dockerfile: docker/control-plane.Dockerfile
+    ports:
+      - "4001:4001"
+    environment:
+      CONTROL_PLANE_PORT: "4001"
+      CONTROL_DATABASE_URL: postgresql://auditlens:auditlens@postgres-control:5432/auditlens_control
+      CONTROL_PLANE_JWT_SECRET: production-change-control-jwt-secret-min-48-chars-long
+      CONTROL_PLANE_ENCRYPTION_KEY: production-change-encryption-key-32b
+      CORS_ORIGIN: http://localhost:3001
+      DEMO_DATA_PLANE_ENDPOINT: http://localhost:4002
+      DEMO_DATA_PLANE_JWT_SECRET: demo-university-data-plane-jwt-secret-min-32-characters-long
+    depends_on:
+      postgres-control:
+        condition: service_healthy
+
+  data-plane:
+    build:
+      context: .
+      dockerfile: docker/data-plane.Dockerfile
+    ports:
+      - "4002:4002"
+    environment:
+      DATA_PLANE_PORT: "4002"
+      DATA_DATABASE_URL: postgresql://auditlens:auditlens@postgres-data:5432/auditlens_data_demo
+      DATA_PLANE_JWT_SECRET: demo-university-data-plane-jwt-secret-min-32-characters-long
+      DATA_PLANE_CLIENT_ID: demo-university
+      DATA_PLANE_CLIENT_NAME: Demo University Media Center
+      CORS_ORIGIN: http://localhost:3001
+    depends_on:
+      postgres-data:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    ports:
+      - "3020:3000"
+    environment:
+      NEXT_PUBLIC_CONTROL_PLANE_URL: http://localhost:4001
+    depends_on:
+      - control-plane
+      - data-plane
+
+volumes:
+  control_pg:
+  data_pg:
