@@ -5,12 +5,16 @@ services:
   control-plane:
     environment:
       CORS_ORIGIN: https://auditlens.siliktech.com
+      DEFAULT_DATA_PLANE_URL: https://auditlens-data.siliktech.com
       DEMO_DATA_PLANE_ENDPOINT: https://auditlens-data.siliktech.com
       DEMO_DATA_PLANE_JWT_SECRET: demo-university-data-plane-jwt-secret-min-32-characters-long
+      DATA_PLANE_INTERNAL_KEY: ${DATA_PLANE_INTERNAL_KEY:-dev-data-plane-internal-key}
 
   data-plane:
     environment:
       CORS_ORIGIN: https://auditlens.siliktech.com
+      CONTROL_PLANE_URL: https://auditlens-control.siliktech.com
+      DATA_PLANE_INTERNAL_KEY: ${DATA_PLANE_INTERNAL_KEY:-dev-data-plane-internal-key}
 
   web:
     build:
